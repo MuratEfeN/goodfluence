@@ -1,0 +1,17 @@
+# Çevresel Değişkenler (Şifreler ve Keyler burada, ASLA yüklenmez)
+.env
+
+# Veritabanı (Lokal test verilerini canlıya veya GitHub'a taşımayız)
+*.db
+*.sqlite3
+goodfluence.db
+
+# Sanal Ortam (İşletim sistemine özeldir, GitHub'da yeri yok)
+venv/
+env/
+ENV/
+
+# Python Derlenmiş Dosyaları (Gereksiz kalabalık)
+__pycache__/
+*.py[cod]
+*$py.class

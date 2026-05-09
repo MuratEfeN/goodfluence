@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Profil Kartı -->
+    <div class="bg-white shadow rounded-lg overflow-hidden mb-8 border border-slate-100">
+        <div class="bg-indigo-600 h-32"></div>
+        <div class="px-4 py-5 sm:px-6 relative">
+            <div class="-mt-16 sm:-mt-20 sm:flex sm:items-end sm:space-x-5">
+                <div class="flex">
+                    <img class="h-24 w-24 rounded-full ring-4 ring-white sm:h-32 sm:w-32 object-cover bg-white" 
+                         src="{{ url_for('static', filename='profile_pics/' + user.image_file) }}" 
+                         alt="{{ user.username }}">
+                </div>
+                <div class="mt-6 sm:flex-1 sm:min-w-0 sm:flex sm:items-center sm:justify-end sm:space-x-6 sm:pb-1">
+                    <div class="sm:hidden md:block mt-6 min-w-0 flex-1">
+                        <h1 class="text-2xl font-bold text-gray-900 truncate">
+                            {{ user.username }}
+                        </h1>
+                        <p class="text-sm font-medium text-gray-500">{{ user.email }}</p>
+                    </div>
+                    
+                    <!-- BUTONLAR VE İSTATİSTİKLER -->
+                    <div class="mt-6 flex flex-col justify-stretch space-y-3 sm:flex-row sm:space-y-0 sm:space-x-4">
+                        
+                        <!-- Kendi Profilimse: Düzenle -->
+                        {% if user == current_user %}
+                        <a href="{{ url_for('main.edit_profile') }}" class="inline-flex justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition">
+                            <i class="fa-solid fa-gear mr-2 mt-0.5"></i> Profili Düzenle
+                        </a>
+                        
+                        <!-- Başkasının Profili ve Giriş Yapmışsam: Takip Et/Bırak -->
+                        {% elif current_user.is_authenticated %}
+                            {% if current_user.is_following(user) %}
+                            <a href="{{ url_for('main.unfollow', username=user.username) }}" class="inline-flex justify-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-500 hover:bg-red-600 transition">
+                                <i class="fa-solid fa-user-minus mr-2 mt-0.5"></i> Takibi Bırak
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('main.follow', username=user.username) }}" class="inline-flex justify-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                                <i class="fa-solid fa-user-plus mr-2 mt-0.5"></i> Takip Et
+                            </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hidden sm:block md:hidden mt-6 min-w-0 flex-1">
+                <h1 class="text-2xl font-bold text-gray-900 truncate">
+                    {{ user.username }}
+                </h1>
+            </div>
+            
+            <!-- İSTATİSTİKLER (GÜNCELLENDİ - TIKLANABİLİR YAPILDI) -->
+            <div class="mt-6 grid grid-cols-3 border-t border-b border-gray-100 divide-x divide-gray-100">
+                
+                <!-- Etkinlik Sayısı -->
+                <a href="#user-events" class="py-4 text-center hover:bg-slate-50 transition cursor-pointer group">
+                    <span class="block text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition">{{ user.events.count() }}</span>
+                    <span class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Etkinlik</span>
+                </a>
+
+                <!-- Takipçi Sayısı -->
+                <a href="{{ url_for('main.followers_list', username=user.username) }}" class="py-4 text-center hover:bg-slate-50 transition cursor-pointer group">
+                    <span class="block text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition">{{ user.followers.count() }}</span>
+                    <span class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Takipçi</span>
+                </a>
+
+                <!-- Takip Edilen Sayısı -->
+                <a href="{{ url_for('main.following_list', username=user.username) }}" class="py-4 text-center hover:bg-slate-50 transition cursor-pointer group">
+                    <span class="block text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition">{{ user.followed.count() }}</span>
+                    <span class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Takip</span>
+                </a>
+            </div>
+
+            <!-- Bio Alanı -->
+            <div class="mt-6">
+                 <h3 class="font-medium text-gray-900">Hakkında</h3>
+                 <div class="mt-2 text-sm text-gray-500 max-w-2xl">
+                     {% if user.about_me %}
+                         <p>{{ user.about_me }}</p>
+                     {% else %}
+                         <p class="italic text-gray-400">Henüz bir biyografi eklenmemiş.</p>
+                     {% endif %}
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kullanıcının Etkinlikleri -->
+    <!-- ID EKLENDİ 👇 -->
+    <h3 id="user-events" class="text-xl font-bold text-gray-900 mb-4 ml-1 pt-8">
+        Paylaşılan Etkinlikler ({{ events|length }})
+    </h3>
+    
+    {% if events %}
+    <div class="grid gap-6 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
+        {% for event in events %}
+        <div class="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition duration-300 border border-slate-100 flex flex-col group relative">
+            <a href="{{ url_for('events.event_detail', event_id=event.id) }}" class="block h-40 w-full overflow-hidden bg-gray-200 relative z-10">
+                <img class="w-full h-full object-cover transition transform group-hover:scale-105 duration-500" 
+                     src="{{ url_for('static', filename='event_pics/' + event.image_file) }}" 
+                     alt="{{ event.title }}">
+            </a>
+            <div class="px-4 py-4 flex-grow relative z-10">
+                <a href="{{ url_for('events.event_detail', event_id=event.id) }}" class="block">
+                    <h3 class="text-md font-medium leading-6 text-gray-900 hover:text-indigo-600 transition truncate">
+                        {{ event.title }}
+                    </h3>
+                </a>
+                <p class="text-xs text-gray-500 mt-1">{{ event.date_posted.strftime('%d %b %Y') }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="text-gray-500 ml-1">Bu kullanıcı henüz etkinlik paylaşmamış.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

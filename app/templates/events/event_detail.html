@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- JavaScript: Yanıtla Formunu Aç/Kapa -->
+<script>
+    function toggleReplyForm(commentId) {
+        const form = document.getElementById('reply-form-' + commentId);
+        if (form.classList.contains('hidden')) {
+            form.classList.remove('hidden');
+        } else {
+            form.classList.add('hidden');
+        }
+    }
+</script>
+
+<div class="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Geri Dön Butonu -->
+    <div class="mb-6">
+        <a href="{{ url_for('main.index') }}" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+
+    <!-- ETKİNLİK KARTI -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg border border-gray-200 mb-10">
+        
+        <!-- Büyük Kapak Resmi -->
+        <div class="h-64 w-full bg-gray-200 relative">
+             <img class="w-full h-full object-cover" 
+                  src="{{ url_for('static', filename='event_pics/' + event.image_file) }}" 
+                  alt="{{ event.title }}">
+             <div class="absolute bottom-0 left-0 bg-gradient-to-t from-black/70 to-transparent w-full p-6">
+                 <h1 class="text-3xl font-bold text-white shadow-sm">{{ event.title }}</h1>
+             </div>
+        </div>
+
+        <!-- Yazar ve Aksiyon Butonları Alanı -->
+        <div class="px-4 py-5 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <!-- Sol Taraf: Yazar Bilgisi -->
+            <div class="flex items-center self-start sm:self-center">
+                <a href="{{ url_for('main.user_profile', username=event.author.username) }}" class="flex-shrink-0">
+                    <img class="h-12 w-12 rounded-full border border-gray-300 object-cover" 
+                         src="{{ url_for('static', filename='profile_pics/' + event.author.image_file) }}" 
+                         alt="{{ event.author.username }}">
+                </a>
+                <div class="ml-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        <a href="{{ url_for('main.user_profile', username=event.author.username) }}" class="hover:underline">
+                            {{ event.author.username }}
+                        </a>
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        <i class="fa-regular fa-clock mr-1"></i>
+                        Oluşturuldu: {{ event.date_posted.strftime('%d %b %Y') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Butonlar (Katıl + Düzenle/Sil) -->
+            <div class="flex items-center space-x-3 self-end sm:self-center">
+                
+                <!-- 1. KATIL / VAZGEÇ BUTONU (Herkese Açık) -->
+                {% if current_user.is_authenticated %}
+                    {% if event.participants.filter_by(id=current_user.id).first() %}
+                        <!-- Zaten Katılıyor -> Vazgeç -->
+                        <form action="{{ url_for('events.attend_event', event_id=event.id) }}" method="POST">
+                            <button type="submit" class="inline-flex items-center px-4 py-2 border border-green-500 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none transition" title="Katılımı İptal Et">
+                                <i class="fa-solid fa-check mr-2"></i> Katılıyorsun
+                            </button>
+                        </form>
+                    {% else %}
+                        <!-- Katılmıyor -> Katıl -->
+                        <form action="{{ url_for('events.attend_event', event_id=event.id) }}" method="POST">
+                            <button type="submit" class="inline-flex items-center px-6 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none transition hover:scale-105">
+                                <i class="fa-solid fa-hand-point-up mr-2"></i> Katıl
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+
+                <!-- 2. DÜZENLE / SİL (Sadece Yazar İçin) -->
+                {% if event.author == current_user %}
+                <div class="h-8 w-px bg-gray-300 mx-2"></div> <!-- Ayırıcı Çizgi -->
+                
+                <a href="{{ url_for('events.update_event', event_id=event.id) }}" class="text-gray-400 hover:text-indigo-600 transition" title="Düzenle">
+                    <i class="fa-solid fa-pen text-lg"></i>
+                </a>
+                
+                <button type="button" onclick="confirmDelete()" class="text-gray-400 hover:text-red-600 transition ml-2" title="Sil">
+                    <i class="fa-solid fa-trash text-lg"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TARİH VE KONUM KARTI -->
+        <div class="px-4 py-2 sm:px-6">
+            <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-white flex items-center justify-center text-indigo-600 shadow-sm">
+                        <i class="fa-regular fa-calendar-check text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Zaman</p>
+                        <p class="text-base font-semibold text-gray-900">{{ event.event_date.strftime('%d %B %Y') }}</p>
+                        <p class="text-sm text-gray-600">{{ event.event_date.strftime('%H:%M') }}</p>
+                    </div>
+                </div>
+
+                <div class="hidden sm:block h-10 w-px bg-indigo-200"></div> <!-- Ayırıcı -->
+
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-white flex items-center justify-center text-indigo-600 shadow-sm">
+                        <i class="fa-solid fa-map-location-dot text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Konum</p>
+                        <p class="text-base font-semibold text-gray-900">{{ event.location }}</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ event.location }}" target="_blank" class="text-xs text-indigo-600 hover:underline">Haritada Gör &rarr;</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Açıklama -->
+        <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+            <div class="prose max-w-none text-gray-900">
+                <p class="whitespace-pre-wrap leading-relaxed">{{ event.description }}</p>
+            </div>
+        </div>
+
+        <!-- KATILIMCILAR LİSTESİ -->
+        <div class="border-t border-gray-200 px-4 py-4 sm:px-6 bg-gray-50 flex items-center justify-between">
+            <div>
+                <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Katılımcılar ({{ event.participants.count() }})</h4>
+                <div class="flex -space-x-2 overflow-hidden">
+                    {% for participant in event.participants %}
+                        <a href="{{ url_for('main.user_profile', username=participant.username) }}" title="{{ participant.username }}" class="inline-block h-8 w-8 rounded-full ring-2 ring-white">
+                            <img class="h-full w-full rounded-full object-cover" 
+                                 src="{{ url_for('static', filename='profile_pics/' + participant.image_file) }}" 
+                                 alt="{{ participant.username }}">
+                        </a>
+                    {% else %}
+                        <span class="text-sm text-gray-400 italic">Henüz kimse katılmadı. İlk sen ol!</span>
+                    {% endfor %}
+                    
+                    {% if event.participants.count() > 10 %}
+                    <span class="inline-flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 text-xs font-medium text-gray-500">
+                        +{{ event.participants.count() - 10 }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YORUM BÖLÜMÜ -->
+    <div class="mt-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fa-regular fa-comments mr-2 text-indigo-500"></i>
+            Yorumlar <span class="ml-2 bg-gray-100 text-gray-600 text-sm font-normal py-0.5 px-2.5 rounded-full">{{ event.comments|length }}</span>
+        </h3>
+
+        <!-- Yorum Yazma Formu -->
+        {% if current_user.is_authenticated %}
+        <div class="bg-white shadow sm:rounded-lg p-6 mb-8 border border-slate-200">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <img class="inline-block h-10 w-10 rounded-full object-cover" 
+                         src="{{ url_for('static', filename='profile_pics/' + current_user.image_file) }}" 
+                         alt="">
+                </div>
+                <div class="min-w-0 flex-1">
+                    <form action="" method="POST" class="relative">
+                        {{ form.hidden_tag() }}
+                        <div class="border border-gray-300 rounded-lg shadow-sm overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500">
+                            {{ form.body(rows="3", class="block w-full py-3 border-0 resize-none focus:ring-0 sm:text-sm px-3", placeholder="Bu etkinlik hakkında ne düşünüyorsun?") }}
+                        </div>
+                        {% for error in form.body.errors %}
+                            <span class="text-red-500 text-xs mt-1 block">{{ error }}</span>
+                        {% endfor %}
+                        <div class="mt-3 flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Yorumunuz herkese açık olacaktır.</span>
+                            {{ form.submit(class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none cursor-pointer transition") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-8 rounded-r-md">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-circle-info text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-blue-700">
+                        Yorum yapabilmek için <a href="{{ url_for('auth.login') }}" class="font-medium underline hover:text-blue-600">giriş yapmalısınız</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Yorum Listesi (Recursive Macro ile) -->
+        <div class="space-y-6">
+            
+            <!-- MACRO TANIMI -->
+            {% macro render_comment(comment, margin_left=0) %}
+            
+            <!-- DÜZELTME BURADA: style etiketi içindeki karmaşık if yapısı kaldırıldı, class'a taşındı -->
+            <div class="relative bg-white shadow-sm sm:rounded-lg p-5 border border-slate-100 group transition-all duration-300 hover:shadow-md
+                {{ 'border-l-4 border-l-indigo-200' if margin_left > 0 else '' }}" 
+                 style="margin-left: {{ margin_left }}px;">
+                
+                <div class="flex space-x-3">
+                    <div class="flex-shrink-0">
+                        <a href="{{ url_for('main.user_profile', username=comment.author.username) }}">
+                            <img class="h-10 w-10 rounded-full object-cover bg-gray-200 hover:opacity-90 transition border border-gray-100" 
+                                 src="{{ url_for('static', filename='profile_pics/' + comment.author.image_file) }}" 
+                                 alt="">
+                        </a>
+                    </div>
+                    
+                    <div class="flex-1 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                                <a href="{{ url_for('main.user_profile', username=comment.author.username) }}" class="hover:underline hover:text-indigo-600">
+                                    {{ comment.author.username }}
+                                </a>
+                                {% if comment.author == event.author %}
+                                <span class="bg-indigo-100 text-indigo-800 text-[10px] px-1.5 py-0.5 rounded-full font-semibold">Yazar</span>
+                                {% endif %}
+                            </h3>
+                            <p class="text-xs text-gray-400">{{ comment.timestamp.strftime('%d %b, %H:%M') }}</p>
+                        </div>
+                        
+                        <div class="text-sm text-gray-700 leading-relaxed py-1">
+                            {{ comment.body }}
+                        </div>
+
+                        <div class="flex items-center gap-4 pt-2">
+                            <!-- Beğen -->
+                            <form action="{{ url_for('events.like_comment', comment_id=comment.id) }}" method="POST" class="inline">
+                                <button type="submit" class="flex items-center space-x-1 text-xs font-medium transition
+                                    {% if current_user.is_authenticated and comment.likers.filter_by(id=current_user.id).first() %}
+                                        text-red-500 hover:text-red-600
+                                    {% else %}
+                                        text-gray-400 hover:text-red-500
+                                    {% endif %}">
+                                    <i class="{{ 'fa-solid' if current_user.is_authenticated and comment.likers.filter_by(id=current_user.id).first() else 'fa-regular' }} fa-heart"></i>
+                                    <span>{{ comment.likers.count() if comment.likers.count() > 0 else 'Beğen' }}</span>
+                                </button>
+                            </form>
+
+                            <!-- Yanıtla -->
+                            {% if current_user.is_authenticated %}
+                            <button onclick="toggleReplyForm({{ comment.id }})" class="flex items-center space-x-1 text-xs font-medium text-gray-400 hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-reply"></i>
+                                <span>Yanıtla</span>
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                        <div id="reply-form-{{ comment.id }}" class="hidden mt-4 pl-4 border-l-2 border-indigo-100">
+                            <form action="{{ url_for('events.reply_comment', comment_id=comment.id) }}" method="POST">
+                                {{ form.hidden_tag() }}
+                                <div class="flex gap-2">
+                                    <img class="h-8 w-8 rounded-full object-cover" src="{{ url_for('static', filename='profile_pics/' + current_user.image_file) }}">
+                                    <div class="flex-grow">
+                                        <textarea name="body" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" placeholder="Yanıtınızı yazın..."></textarea>
+                                        <div class="mt-2 flex justify-end gap-2">
+                                            <button type="button" onclick="toggleReplyForm({{ comment.id }})" class="text-xs text-gray-500 hover:text-gray-700">İptal</button>
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">Yanıtla</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                {% if comment.replies.count() > 0 %}
+                    <div class="mt-3">
+                        {% for reply in comment.replies %}
+                            {{ render_comment(reply, margin_left=margin_left + 20) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {% endmacro %}
+            
+            <!-- Ana Döngü -->
+            {% for comment in event.comments %}
+                {% if not comment.parent_id %}
+                    {{ render_comment(comment) }}
+                {% endif %}
+            {% else %}
+                <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                    <i class="fa-regular fa-comments text-4xl text-slate-300 mb-2"></i>
+                    <p class="text-gray-500 text-sm">Henüz ses seda yok. İlk yorumu sen yap!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Gizli Silme Formu -->
+<form id="delete-form" action="{{ url_for('events.delete_event', event_id=event.id) }}" method="POST" style="display: none;">
+</form>
+
+<script>
+    function confirmDelete() {
+        if(confirm("Bu etkinliği silmek istediğinize emin misiniz? Bu işlem geri alınamaz.")) {
+            document.getElementById('delete-form').submit();
+        }
+    }
+</script>
+{% endblock %}

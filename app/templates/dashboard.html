@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    
+    <div class="md:flex md:items-center md:justify-between mb-8">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Kontrol Paneli
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Hoş geldin, {{ current_user.username }}! İşte senin Goodfluence özetin.
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+            <a href="{{ url_for('events.create_event') }}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">
+                Yeni Etkinlik Oluştur
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- SOL SÜTUN: Katılacağım Etkinlikler (AJANDA) -->
+        <div class="bg-white overflow-hidden shadow rounded-lg border border-gray-200">
+            <div class="px-4 py-5 sm:px-6 bg-green-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center">
+                    <i class="fa-regular fa-calendar-check mr-2 text-green-600"></i>
+                    Katılacağım Etkinlikler
+                </h3>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    {{ attending_events|length }}
+                </span>
+            </div>
+            <ul class="divide-y divide-gray-200 max-h-[500px] overflow-y-auto">
+                {% for event in attending_events %}
+                <li>
+                    <a href="{{ url_for('events.event_detail', event_id=event.id) }}" class="block hover:bg-gray-50 transition">
+                        <div class="px-4 py-4 sm:px-6">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-indigo-600 truncate">
+                                    {{ event.title }}
+                                </p>
+                                <div class="ml-2 flex-shrink-0 flex">
+                                    <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                        {{ event.category }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mt-2 sm:flex sm:justify-between">
+                                <div class="sm:flex">
+                                    <p class="flex items-center text-sm text-gray-500">
+                                        <i class="fa-solid fa-map-pin flex-shrink-0 mr-1.5 text-gray-400"></i>
+                                        {{ event.location }}
+                                    </p>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                    <i class="fa-regular fa-clock flex-shrink-0 mr-1.5 text-gray-400"></i>
+                                    <p>
+                                        {{ event.event_date.strftime('%d %b %Y, %H:%M') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+                {% else %}
+                <li class="px-4 py-8 text-center text-gray-500">
+                    <p>Henüz bir etkinliğe katılmadın.</p>
+                    <a href="{{ url_for('main.index') }}" class="text-indigo-600 hover:underline mt-2 inline-block">Etkinlikleri Keşfet</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- SAĞ SÜTUN: Oluşturduğum Etkinlikler (YÖNETİM) -->
+        <div class="bg-white overflow-hidden shadow rounded-lg border border-gray-200">
+            <div class="px-4 py-5 sm:px-6 bg-indigo-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center">
+                    <i class="fa-solid fa-bullhorn mr-2 text-indigo-600"></i>
+                    Yönettiklerim
+                </h3>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                    {{ created_events|length }}
+                </span>
+            </div>
+            <ul class="divide-y divide-gray-200 max-h-[500px] overflow-y-auto">
+                {% for event in created_events %}
+                <li>
+                    <div class="block hover:bg-gray-50 transition">
+                        <div class="px-4 py-4 sm:px-6">
+                            <div class="flex items-center justify-between">
+                                <a href="{{ url_for('events.event_detail', event_id=event.id) }}" class="text-sm font-medium text-indigo-600 truncate hover:underline">
+                                    {{ event.title }}
+                                </a>
+                                <div class="flex space-x-2">
+                                    <a href="{{ url_for('events.update_event', event_id=event.id) }}" class="text-gray-400 hover:text-indigo-600" title="Düzenle">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex justify-between">
+                                <p class="text-sm text-gray-500">
+                                    <span class="font-medium text-gray-900">{{ event.participants.count() }}</span> katılımcı
+                                </p>
+                                <p class="text-xs text-gray-400">
+                                    Oluşturuldu: {{ event.date_posted.strftime('%d.%m.%Y') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                {% else %}
+                <li class="px-4 py-8 text-center text-gray-500">
+                    <p>Henüz bir etkinlik oluşturmadın.</p>
+                    <a href="{{ url_for('events.create_event') }}" class="text-indigo-600 hover:underline mt-2 inline-block">Hemen Başla</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

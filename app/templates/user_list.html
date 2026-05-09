@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Başlık ve Geri Dön -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">{{ list_title }}</h2>
+            <p class="text-sm text-gray-500">{{ user.username }} kullanıcısı için</p>
+        </div>
+        <a href="{{ url_for('main.user_profile', username=user.username) }}" class="text-sm text-indigo-600 hover:text-indigo-500 font-medium">
+            &larr; Profile Dön
+        </a>
+    </div>
+
+    <!-- Kullanıcı Listesi -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md border border-gray-200">
+        <ul class="divide-y divide-gray-200">
+            {% for person in users %}
+            <li>
+                <div class="flex items-center px-4 py-4 sm:px-6 hover:bg-slate-50 transition">
+                    <div class="min-w-0 flex-1 flex items-center">
+                        <div class="flex-shrink-0">
+                            <a href="{{ url_for('main.user_profile', username=person.username) }}">
+                                <img class="h-12 w-12 rounded-full object-cover border border-gray-200" 
+                                     src="{{ url_for('static', filename='profile_pics/' + person.image_file) }}" 
+                                     alt="{{ person.username }}">
+                            </a>
+                        </div>
+                        <div class="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                            <div>
+                                <a href="{{ url_for('main.user_profile', username=person.username) }}" class="text-sm font-bold text-indigo-600 truncate hover:underline">
+                                    {{ person.username }}
+                                </a>
+                                <p class="mt-1 flex items-center text-xs text-gray-500">
+                                    <i class="fa-solid fa-envelope mr-1.5 text-gray-400"></i>
+                                    <span class="truncate">{{ person.email }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sağ Taraf: Profil Butonu -->
+                    <div>
+                        <a href="{{ url_for('main.user_profile', username=person.username) }}" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+                            Profili Gör
+                        </a>
+                    </div>
+                </div>
+            </li>
+            {% else %}
+            <li class="px-4 py-12 text-center text-gray-500">
+                <i class="fa-solid fa-users-slash text-4xl text-gray-300 mb-3"></i>
+                <p>Bu listede henüz kimse yok.</p>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

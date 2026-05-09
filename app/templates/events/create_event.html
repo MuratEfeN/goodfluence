@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+
+    <div class="md:grid md:grid-cols-3 md:gap-6">
+        <div class="md:col-span-1">
+            <div class="px-4 sm:px-0">
+                <!-- Dinamik Başlık -->
+                <h3 class="text-lg font-medium leading-6 text-gray-900">
+                    {% if legend %}{{ legend }}{% else %}Etkinlik Oluştur{% endif %}
+                </h3>
+                <p class="mt-1 text-sm text-gray-600">
+                    İnsanları bir araya getirecek güzel bir fikir paylaşın. Zamanı ve yeri belirtmeyi unutmayın!
+                </p>
+            </div>
+        </div>
+        
+        <div class="mt-5 md:mt-0 md:col-span-2">
+            <form action="" method="POST" enctype="multipart/form-data" class="shadow sm:rounded-md sm:overflow-hidden">
+                {{ form.hidden_tag() }}
+                <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
+                    
+                    <!-- Başlık -->
+                    <div class="col-span-6 sm:col-span-4">
+                        {{ form.title.label(class="block text-sm font-medium text-gray-700") }}
+                        {{ form.title(class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                        {% for error in form.title.errors %}
+                            <span class="text-red-500 text-xs">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Kategori Seçimi -->
+                    <div class="col-span-6 sm:col-span-4">
+                        {{ form.category.label(class="block text-sm font-medium text-gray-700") }}
+                        <div class="mt-1 relative rounded-md shadow-sm">
+                             {{ form.category(class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                        </div>
+                    </div>
+
+                    <!-- YENİ EKLENEN KISIM: Konum ve Tarih (Yan Yana) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Konum -->
+                        <div>
+                            {{ form.location.label(class="block text-sm font-medium text-gray-700") }}
+                            <div class="mt-1 relative rounded-md shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-map-pin text-gray-400"></i>
+                                </div>
+                                {{ form.location(class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md p-2 border", placeholder="Örn: Beşiktaş Meydanı") }}
+                            </div>
+                            {% for error in form.location.errors %}
+                                <span class="text-red-500 text-xs">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Tarih ve Saat -->
+                        <div>
+                            {{ form.event_date.label(class="block text-sm font-medium text-gray-700") }}
+                            <div class="mt-1 relative rounded-md shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-regular fa-calendar text-gray-400"></i>
+                                </div>
+                                {{ form.event_date(class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500">Tarih ve saati seçiniz.</p>
+                            {% for error in form.event_date.errors %}
+                                <span class="text-red-500 text-xs">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <!-- YENİ KISIM BİTİŞİ -->
+
+                    <!-- Resim Yükleme Alanı -->
+                    <div>
+                        {{ form.image.label(class="block text-sm font-medium text-gray-700") }}
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-indigo-500 transition group">
+                            <div class="space-y-1 text-center">
+                                <i class="fa-regular fa-image text-4xl text-gray-400 group-hover:text-indigo-500 transition"></i>
+                                <div class="flex text-sm text-gray-600 justify-center mt-2">
+                                    <label for="image" class="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                                        <span>Bir resim yükle</span>
+                                        {{ form.image(class="sr-only") }} 
+                                    </label>
+                                </div>
+                                <p class="text-xs text-gray-500">PNG, JPG (Max 5MB)</p>
+                            </div>
+                        </div>
+                        {% for error in form.image.errors %}
+                            <span class="text-red-500 text-xs">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div>
+                        {{ form.description.label(class="block text-sm font-medium text-gray-700") }}
+                        <div class="mt-1">
+                            {{ form.description(rows="4", class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md p-2") }}
+                        </div>
+                        <p class="mt-2 text-sm text-gray-500">
+                            Etkinliğin detaylarını, ne yapılacağını ve katılımcıların ne getirmesi gerektiğini yazın.
+                        </p>
+                        {% for error in form.description.errors %}
+                            <span class="text-red-500 text-xs">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="px-4 py-3 bg-gray-50 text-right sm:px-6">
+                    <a href="{{ url_for('main.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4 font-medium">İptal</a>
+                    {{ form.submit(class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer transition") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

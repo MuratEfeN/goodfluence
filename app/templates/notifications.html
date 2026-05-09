@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Bildirimler</h2>
+            <p class="text-sm text-gray-500 mt-1">Topluluğunda olup bitenler.</p>
+        </div>
+        
+        <!-- Okunmamış Sayısı (Varsa) -->
+        {% set unread_count = notifications | selectattr("is_read", "equalto", false) | list | length %}
+        {% if unread_count > 0 %}
+        <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+            {{ unread_count }} yeni
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="bg-white shadow-sm overflow-hidden sm:rounded-xl border border-gray-200">
+        <ul class="divide-y divide-gray-100">
+            {% for notification in notifications %}
+            <li class="group hover:bg-slate-50 transition duration-200 ease-in-out relative">
+                
+                <!-- Okunmamışsa sol tarafta ince bir çizgi -->
+                {% if not notification.is_read %}
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500 rounded-l-xl"></div>
+                {% endif %}
+
+                <a href="{{ notification.link }}" class="block focus:outline-none p-4 sm:px-6">
+                    <div class="flex items-start space-x-4">
+                        
+                        <!-- 1. KATEGORİYE GÖRE İKON ALANI -->
+                        <div class="flex-shrink-0 relative mt-1">
+                            <!-- Gönderen Avatarı -->
+                            {% if notification.sender %}
+                                <img class="h-12 w-12 rounded-full object-cover border-2 border-white shadow-sm" 
+                                     src="{{ url_for('static', filename='profile_pics/' + notification.sender.image_file) }}" 
+                                     alt="">
+                                
+                                <!-- KÜÇÜK İKON (Badge) -->
+                                <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center border-2 border-white shadow-sm
+                                    {% if notification.category == 'like' %} bg-pink-100 text-pink-600
+                                    {% elif notification.category == 'comment' %} bg-blue-100 text-blue-600
+                                    {% elif notification.category == 'reply' %} bg-purple-100 text-purple-600
+                                    {% elif notification.category == 'follow' %} bg-green-100 text-green-600
+                                    {% else %} bg-orange-100 text-orange-600 {% endif %}">
+                                    
+                                    {% if notification.category == 'like' %} <i class="fa-solid fa-heart text-[10px]"></i>
+                                    {% elif notification.category == 'comment' %} <i class="fa-solid fa-comment text-[10px]"></i>
+                                    {% elif notification.category == 'reply' %} <i class="fa-solid fa-reply text-[10px]"></i>
+                                    {% elif notification.category == 'follow' %} <i class="fa-solid fa-user-plus text-[10px]"></i>
+                                    {% else %} <i class="fa-solid fa-calendar-check text-[10px]"></i> {% endif %}
+                                </div>
+                            {% else %}
+                                <!-- Sistem Bildirimi İse -->
+                                <span class="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 border-2 border-white">
+                                    <i class="fa-solid fa-bell"></i>
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 2. İÇERİK ALANI -->
+                        <div class="min-w-0 flex-1 pt-0.5">
+                            <div class="text-sm font-medium text-gray-900 mb-0.5">
+                                {% if notification.category == 'like' %}
+                                    <span class="text-pink-600 font-bold">Beğeni</span>
+                                {% elif notification.category == 'reply' %}
+                                    <span class="text-purple-600 font-bold">Yeni Yanıt</span>
+                                {% elif notification.category == 'follow' %}
+                                    <span class="text-green-600 font-bold">Yeni Takipçi</span>
+                                {% else %}
+                                    <span class="text-indigo-600 font-bold">Etkinlik</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                <span class="font-semibold text-gray-900">{{ notification.sender.username }}</span>
+                                {{ notification.message|replace(notification.sender.username, '') }}
+                            </p>
+                            
+                            <p class="mt-2 flex items-center text-xs text-gray-400">
+                                <i class="fa-regular fa-clock mr-1.5"></i>
+                                {{ notification.timestamp.strftime('%d %b %H:%M') }}
+                            </p>
+                        </div>
+
+                        <!-- Sağ Ok İkonu (Hover'da belirginleşsin) -->
+                        <div class="self-center">
+                            <i class="fa-solid fa-chevron-right text-gray-300 group-hover:text-indigo-500 transition transform group-hover:translate-x-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            {% else %}
+            <li class="px-4 py-16 text-center text-gray-500 flex flex-col items-center">
+                <div class="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa-regular fa-bell-slash text-2xl text-slate-300"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900">Çok Sessiz...</h3>
+                <p class="mt-1 max-w-sm mx-auto">Henüz yeni bir bildirimin yok. Etkinliklere katılarak veya yorum yaparak etkileşimi başlatabilirsin!</p>
+                <a href="{{ url_for('main.index') }}" class="mt-6 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">
+                    Keşfetmeye Başla
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
